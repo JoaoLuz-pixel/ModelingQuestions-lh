@@ -42,7 +42,7 @@ window.__edit = async (payload, answer = { status: "empty" }) => {
     // The host hands every published state back, as the real one does.
     onChange(state) { const copy = JSON.parse(JSON.stringify(state)); window.__published.push(copy); queueMicrotask(() => handle?.update({ answer: copy, active: true })); } });
 };
-window.__answered = async (payload, answer, grading) => { await renderers.question.mountAnswered(host, { chatId: "c", questionId: "q", variant: "teach", contractVersion: 1, input: input(payload), signal: fresh(), answer, grading, headerContainer, footerContainer }); };
+window.__answered = async (payload, answer, grading, variant = "teach") => { await renderers.question.mountAnswered(host, { chatId: "c", questionId: "q", variant, contractVersion: 1, input: input(payload), signal: fresh(), answer, grading, headerContainer, footerContainer }); };
 window.__submitted = async (payload, submission, processing) => { await renderers.problem.mountSubmitted(host, { chatId: "c", problemId: "p", contractVersion: 1, input: input(payload), signal: fresh(), submission, processing, headerContainer, footerContainer }); };
 window.__settings = () => { settingsMount(host, fresh()); };
 window.__setActive = (active) => handle.update({ answer: window.__published.at(-1), active });

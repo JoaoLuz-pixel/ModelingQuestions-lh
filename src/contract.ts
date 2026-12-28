@@ -51,7 +51,7 @@ export const answerSchema = {
 
 // ---- instructions -------------------------------------------------------------
 /** When these questions apply at all: most sessions have nothing to do with modeling. */
-const scope = `Only when modeling is part of what this learner is studying: their goal, plan, material or messages mention modeling, diagrams, or designing a structure of classes, entities or tables. Otherwise ignore this tool completely: never use it, suggest it or steer the lesson towards modeling, and a subject that merely could be drawn as a diagram, or only uses code or SQL, is not a reason. `;
+const scope = `Only when modeling is part of what this learner is studying: their goal, plan, material or messages mention modeling, diagrams, or designing a structure of classes, entities or tables. Otherwise ignore this tool completely: never use it, suggest it or steer the lesson towards modeling, and a subject that merely could be drawn as a diagram, or only uses code or SQL, is not a reason. If the learner asks for a modeling question, use it. `;
 
 const languages = `Choose the notation from what this learner is studying, never from an assumed course. When they are learning to design or build databases use "database"; for all other modeling, in any subject, use "uml". Take the domain and the vocabulary from their own material. "uml" is a class diagram (things, their attributes and operations, and how they relate): if the lesson is about another kind of diagram, such as sequence, state, activity or use case, don't use this tool. UML is written in PlantUML class syntax:
 abstract class Shape {
@@ -80,11 +80,18 @@ Ref: orders.customer_id > customers.id
 const checking = `The learner builds the diagram on a canvas, or types the same language in a code panel that stays in sync, as in dbdiagram. The question text must describe the domain and its rules clearly enough to derive the model, say which level of detail you expect (types, visibility, multiplicities, methods, keys), and never contain the reference. Write names in the learner's language. On submission the plugin compares the diagram with your reference on what the reference states and returns: status matches/differs/error, passed/total with counts per aspect, differences, extra elements the reference does not have, and warnings about the diagram itself (no primary key, inheritance cycles, mismatched key types). The answer's source field is the learner's diagram in the same language: always read it. The result is an observation, not a verdict: a design that differs from the reference can be equally valid (another name, a surrogate key, an association instead of an aggregation), so judge the model against the domain rules and the learner's thinking, and discuss the consequences of their choices.`;
 
 export const instructions = `${scope}When a teaching prediction or understanding check is best answered by modeling, you may use modeling_question: designing, completing or correcting a UML class diagram or a database diagram. Supply notation, a reference, optional starter and aliases, and always a modelSolution: Markdown explaining the modeling decisions, shown with the reference diagram only after submission. ${languages}${checking}`;
+export const probeInstructions = `${scope}When probing how the learner already models, you may use modeling_probe: one small diagram to design, complete or correct often shows more than asking about it. Keep it short, two to four classes or tables, and choose a case where different mental models give different diagrams (what becomes its own class or table, which side holds the key, a multiplicity, a many-to-many). Supply notation, a reference, and optional starter and aliases. ${languages}The learner draws on a canvas or types the same language. The question text must state the domain rules needed to derive the model and never contain the reference. You then receive their diagram as text in the answer's source field, their thinking, and what differs from the reference. Read the diagram itself: a difference is evidence of how they think, not a verdict, and another design can be equally valid. This measures, it does not teach: the learner is not shown the reference or the differences, so don't explain the solution either.`;
 export const practiceInstructions = `${scope}When a practice problem is best solved by modeling, use modeling_problem: designing, completing or correcting a UML class diagram or a database diagram. Supply the host's statement, mode, optional target and committed modelSolution, plus payload:{notation,reference,starter?,aliases?}. Commit modelSolution when posing, not after seeing submissions, and include the reference in it as a plantuml or dbml code block with the reasoning. ${languages}${checking} A practice problem accepts repeated submissions; each result is an observation on that attempt. The learner sees only the counts per aspect and the warnings, not the differences, so give hints without revealing the reference. Only the existing conclude tool records your assessment and closes the problem; the host then reveals the committed modelSolution. Do not reveal it before conclusion.`;
 
 const teach = {
   toolName: "modeling_question",
   description: "Only when modeling is part of what the learner is studying. Ask them to design, complete or correct a model in a visual diagram editor: a database diagram in dbdiagram's style (notation \"database\", DBML) when they are learning to build databases, or a UML class diagram (notation \"uml\", PlantUML) for any other modeling. Supply a reference diagram to compare with, an optional starter, and a required Markdown modelSolution. You then receive the learner's diagram as text, their thinking, and the differences from the reference.",
+};
+
+/** Named apart from the teach tool: their inputs differ (no type or nodeId here). */
+const probe = {
+  toolName: "modeling_probe",
+  description: "Only when modeling is part of what the learner is studying. Probe how they model with one small diagram to design, complete or correct in a visual editor: a database diagram in dbdiagram's style (notation \"database\", DBML) when they are learning to build databases, or a UML class diagram (notation \"uml\", PlantUML) for any other modeling. Supply a reference diagram to compare with and an optional starter. You then receive the learner's diagram as text, their thinking, and the differences from the reference, which the learner does not see.",
 };
 
 export const definition = {
@@ -96,14 +103,20 @@ export const definition = {
     type: "object",
     properties: {
       ...payloadProperties,
-      modelSolution: { type: "string", pattern: "\\S", description: "Required Markdown explanation authored with the question: why the model has these classes or tables, relations and multiplicities. The reference is drawn separately. Shown only after submission." },
+      modelSolution: { type: "string", pattern: "\\S", description: "Markdown explanation authored with the question. Required for modeling_question, omitted for modeling_probe: why the model has these classes or tables, relations and multiplicities. The reference is drawn separately. Shown only after submission." },
     },
-    required: ["notation", "reference", "modelSolution"],
+    required: ["notation", "reference"],
     additionalProperties: false,
   },
   answerSchema,
-  validateQuestion(context) { return problemsOf(context.input.payload); },
+  // One schema serves both phases, so the teaching requirement is checked here.
+  validateQuestion(context) {
+    const problems = problemsOf(context.input.payload) ?? [];
+    if (context.variant === "teach" && (context.input.payload as { modelSolution?: unknown }).modelSolution === undefined) problems.push("modelSolution is required: explain the modeling decisions in Markdown.");
+    return problems.length ? problems : undefined;
+  },
   validateAnswer(context) { return answerProblems(context.input.payload, context.answer); },
+  probe,
   teach,
 } satisfies PluginQuestionTypeDefinition;
 

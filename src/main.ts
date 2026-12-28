@@ -39,12 +39,16 @@ export function activate(ctx: PluginFrontendContext): () => void {
     mountAnswered(container, props) {
       const payload = readPayload(props.input.payload), { notation, reference } = payload, { signal, grading } = props;
       const footer = props.footerContainer ?? container;
+      const probing = props.variant === "probe";
       return mountAll(signal, [
         () => mountSavedQuestion(container, ctx.ui, props.input.question, signal),
         () => mountDiagramView(container, { notation, answer: readAnswerValue(props.answer), label: "Submitted diagram", signal }),
-        ...(grading !== undefined ? [() => mountRecordedCheck(container, ctx, grading, "reveal", props)] : []),
+        ...(grading !== undefined ? [() => mountRecordedCheck(container, ctx, grading, probing ? "probe" : "reveal", props)] : []),
+        // Later probes and the lesson itself may build on the same model.
+        ...(probing ? [] : [
         () => mountDisclosure(footer, "reference", "Reference diagram", signal, body => mountDiagramView(body, { notation, answer: { source: reference, layout: [] }, label: "Reference diagram", signal })),
         () => mountModelSolution(footer, ctx.ui, (props.input.payload as { modelSolution?: unknown }).modelSolution, signal),
+        ]),
       ]);
     },
   } satisfies PluginQuestionRenderer);
@@ -57,7 +61,7 @@ export function activate(ctx: PluginFrontendContext): () => void {
       const { notation } = readPayload(props.input.payload), { signal, processing } = props;
       return mountAll(signal, [
         () => mountDiagramView(container, { notation, answer: readAnswerValue(props.submission), label: "Submitted diagram", signal }),
-        ...(processing !== undefined ? [() => mountRecordedCheck(container, ctx, processing, "counts", props)] : []),
+        ...(processing !== undefined ? [() => mountRecordedCheck(container, ctx, processing, "practice", props)] : []),
       ]);
     },
   } satisfies PluginProblemRenderer);
