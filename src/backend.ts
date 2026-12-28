@@ -1,5 +1,5 @@
 import type { PluginBackendContext } from "learnharness-plugin-api";
-import { definition, instructions, practiceInstructions, problemDefinition, readPayload } from "./contract.ts";
+import { definition, instructions, practiceInstructions, probeInstructions, problemDefinition, readPayload } from "./contract.ts";
 import { gradeModel } from "./grader.ts";
 import { OP_INSTALL, OP_RELEASES } from "./update/shared.ts";
 import { createUpdater, DEFAULT_REPOSITORY, githubRepository, readAppVersion } from "./update/updater.ts";
@@ -21,6 +21,7 @@ export function activate(ctx: PluginBackendContext): () => void {
     processSubmission(context) { return gradeModel(readPayload(context.input.payload), context.submission); },
   });
   const unregisterPracticeInstructions = ctx.registerInstructions({ agents: ["practice"], text: practiceInstructions });
+  const unregisterProbeInstructions = ctx.registerInstructions({ agents: ["prober"], text: probeInstructions });
   const unregisterInstructions = ctx.registerInstructions({ agents: ["teacher"], text: instructions });
   const updater = createUpdater({
     directory: ctx.directory,
@@ -34,6 +35,7 @@ export function activate(ctx: PluginBackendContext): () => void {
     unregisterInstall();
     unregisterReleases();
     unregisterInstructions();
+    unregisterProbeInstructions();
     unregisterPracticeInstructions();
     unregisterProblem();
     unregisterQuestion();

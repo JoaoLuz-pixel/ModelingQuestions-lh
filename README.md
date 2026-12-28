@@ -29,7 +29,9 @@ You draw on a canvas or type the code, and each one follows the other.
 
 ![The database editor: DBML on the left and two related tables on the right](docs/database.png)
 
-- **Teaching:** the teacher gets a `modeling_question` tool (label *Modeling question*).
+- **Probing:** while the app finds out what you already know, it gets a `modeling_probe` tool for one small
+  diagram. It only measures, so you see how much matches but not the solution.
+- **Teaching:** once there is a plan, the teacher gets a `modeling_question` tool (label *Modeling question*).
 - **Practice:** practice agents get a `modeling_problem` tool (label *Modeling problem*). It allows
   repeated submissions, and only the native `conclude` tool closes the problem.
 - **Checking happens in the app's process**: nothing is executed, and no file or network is used.
@@ -101,7 +103,7 @@ Teacher (`modeling_question`) payload; the host adds `question`, `type` and `nod
 }
 ```
 
-Practice (`modeling_problem`) takes the same payload without `modelSolution`, which is the host's
+Probing (`modeling_probe`) takes the same payload without `modelSolution`. Practice (`modeling_problem`) takes the same payload without `modelSolution`, which is the host's
 common field there.
 
 **The answer** is `{ "source": "…", "layout": [{ "name", "x", "y" }] }`: the diagram as text, which the

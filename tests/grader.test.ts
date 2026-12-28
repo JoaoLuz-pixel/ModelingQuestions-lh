@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { activate } from "../src/backend.ts";
-import { answerProblems, definition, instructions, practiceInstructions, problemDefinition, problemsOf, type Payload } from "../src/contract.ts";
+import { answerProblems, definition, instructions, practiceInstructions, probeInstructions, problemDefinition, problemsOf, type Payload } from "../src/contract.ts";
 import { gradeModel, readCheckResult } from "../src/grader.ts";
 import { matchNames, multiplicity, sameType } from "../src/model/names.ts";
 
@@ -136,12 +136,12 @@ test("contract: authoring problems are named", () => {
 });
 
 test("instructions: only for learners who study modeling, with no course assumed", () => {
-  for (const text of [instructions, practiceInstructions]) {
+  for (const text of [instructions, probeInstructions, practiceInstructions]) {
     assert.match(text, /^Only when modeling is part of what this learner is studying/);
     assert.match(text, /learning to design or build databases use "database"; for all other modeling, in any subject, use "uml"/);
   }
-  for (const text of [definition.teach.description, problemDefinition.tool.description]) assert.match(text, /^Only when modeling/);
-  assert.doesNotMatch(JSON.stringify([instructions, practiceInstructions, definition, problemDefinition]), /object-oriented|relational/i);
+  for (const text of [definition.probe.description, definition.teach.description, problemDefinition.tool.description]) assert.match(text, /^Only when modeling/);
+  assert.doesNotMatch(JSON.stringify([instructions, probeInstructions, practiceInstructions, definition, problemDefinition]), /object-oriented|relational/i);
 });
 
 test("backend: registers both types with their checks and cleans up", async () => {
@@ -156,7 +156,7 @@ test("backend: registers both types with their checks and cleans up", async () =
     registerInstructions(i: { agents: string[]; text: string }) { instructions.push(...i.agents); return add(`instructions ${i.agents}`); },
     handle(op: string) { return add(op); },
   } as never);
-  assert.deepEqual(instructions.sort(), ["practice", "teacher"]);
+  assert.deepEqual(instructions.sort(), ["practice", "prober", "teacher"]);
   const input = { question: "?", payload: { notation: "database", reference: DB, modelSolution: "x" } };
   const signal = new AbortController().signal;
   assert.equal((await question.gradeAnswer({ input, answer: { source: DB, layout: [] }, signal })).status, "matches");

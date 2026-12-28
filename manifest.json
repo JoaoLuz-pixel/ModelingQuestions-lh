@@ -2,7 +2,7 @@
   "apiVersion": 1,
   "id": "modeling-questions",
   "name": "Modeling questions",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "0.6.0",
   "description": "Modeling questions and practice: when what you study involves modeling, draw database diagrams in dbdiagram's style with DBML, or UML class diagrams for everything else, on a canvas that stays in sync with the code, and get checked against a reference on submission.",
   "author": "JoaoLuz-pixel",

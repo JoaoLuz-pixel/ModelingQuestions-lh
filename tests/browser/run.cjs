@@ -219,6 +219,12 @@ app.whenReady().then(async () => {
     const text = await js(`document.body.textContent`);
     assert.match(text, /Relations 2\/3/);
     assert.ok(!/extends Shape|Reference diagram|Because/.test(text), "practice must not leak the reference");
+    // Probing only measures: the solution stays hidden there too.
+    await call("__answered", payload, answer, grading, "probe"); await settle();
+    await press("Check details");
+    const probed = await js(`document.body.textContent`);
+    assert.match(probed, /only finds out where to start/);
+    assert.ok(!/extends Shape|Reference diagram|Because/.test(probed), "probing must not show the reference");
     await call("__answered", payload, answer, { error: "boom" }); await settle();
     assert.match(await js(`document.querySelector("#header").textContent`), /Could not check diagram/);
 

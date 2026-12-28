@@ -2,8 +2,8 @@ import type { PluginFrontendContext } from "learnharness-plugin-api";
 import { mountDisclosure } from "./disclosure.ts";
 import type { CheckResult } from "./grader.ts";
 
-/** "reveal" lists the differences; "counts" keeps the reference secret while a practice problem is open. */
-export type Detail = "reveal" | "counts";
+/** "reveal" lists the differences; the others keep the reference secret: practice while its problem is open, probing because it only measures. */
+export type Detail = "reveal" | "practice" | "probe";
 
 export function badgeText(result: CheckResult): string {
   if (result.status === "error") return "Could not check diagram";
@@ -69,7 +69,9 @@ function renderDetails(body: HTMLElement, result: CheckResult, detail: Detail) {
   if (detail === "reveal") {
     list("Different from the reference:", result.differences);
     list("Not in the reference (not counted as wrong):", result.extra);
-  } else if (result.status === "differs") p("The differences are discussed with you, not listed here, so the solution stays hidden while the problem is open.");
+  } else if (result.status === "differs") p(detail === "practice"
+    ? "The differences are discussed with you, not listed here, so the solution stays hidden while the problem is open."
+    : "This question only finds out where to start, so the solution is not shown.");
   list("Worth checking in the diagram:", result.warnings);
   if (result.status === "differs") p("The reference is one good design; a different one can also be right.");
 }
